@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Journal of Physics Reviews</title>
+    
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <style>
+        :root {
+            --primary: #8B5CF6;
+            --secondary: #F2F2F2; /* texte */
+            --bg-color: #1A1A1A;
+            --surface: #2C2C2C;
+            --text-muted: #767676;
+            --accent-green: #2ecc71;
+            --accent-blue: #3498db;
+            --danger: #e74c3c;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            background-color: var(--bg-color);
+            color: var(--secondary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Navigation */
+        nav {
+            background: var(--surface);
+            padding: 15px 50px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo { font-weight: bold; color: var(--primary); font-size: 1.5rem; }
+
+        .nav-links button {
+            background: none; border: none; padding: 10px 15px;
+            cursor: pointer; font-weight: bold; color: var(--secondary);
+        }
+
+        .nav-links button:hover { color: var(--primary); }
+
+        /* Header Visuel */
+        .site-header {
+            flex: 1; /* occupe toute la hauteur sous le menu */
+            padding: 20px;
+            background-image: url('https://images.unsplash.com/photo-1464802686167-b939a67e06a1?q=80&w=2070&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-align: center;
+        }
+
+        .header-overlay {
+            background: rgba(0, 0, 0, 0.6);
+            padding: 20px 40px;
+            border-radius: 10px;
+        }
+
+        /* Onglets */
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.5s; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .main-container {
+            max-width: 850px;
+            width: 100%;
+            box-sizing: border-box;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: var(--surface); padding: 25px; border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 25px;
+        }
+
+        /* Articles & Feed */
+        .article-card {
+            background: var(--surface); padding: 25px; border-radius: 10px;
+            margin-bottom: 25px; border-left: 5px solid var(--primary);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .article-content { white-space: pre-wrap; }
+        .header-overlay p, .header-overlay ul { font-size: 0.9rem; }
+
+        .publish-btn { background: var(--primary); color: white; border: none; padding: 12px 25px; border-radius: 25px; cursor: pointer; font-weight: bold; }
+        
+        input, textarea, select {
+            width: 100%; padding: 12px; margin: 10px 0;
+            border: 1px solid #444; border-radius: 5px; box-sizing: border-box;
+            background: var(--bg-color); color: var(--secondary); font-family: inherit;
+        }
+
+        /* Commentaires */
+        .comment-item {
+            font-size: 0.85rem; background: var(--bg-color); padding: 10px;
+            border-radius: 5px; margin-top: 8px; border-left: 3px solid var(--primary);
+        }
+
+        /* Biographie */
+        .profile-pic {
+            width: 100px; height: 100px; background: var(--primary); color: white;
+            border-radius: 50%; margin: 0 auto 15px; display: flex;
+            align-items: center; justify-content: center; font-size: 1.5rem;
+        }
+
+        .site-header.active { display: flex; }
+        #articles.active, #avis.active { padding: 30px 0; }
+
+        /* Menu déroulant */
+        .nav-links { display: flex; align-items: center; }
+        .dropdown { position: relative; }
+        .dropdown-content {
+            display: none; position: absolute; right: 0; top: 100%;
+            min-width: 160px; background: var(--surface);
+            border: 1px solid #444; border-radius: 8px; overflow: hidden;
+        }
+        .dropdown-content button { display: block; width: 100%; text-align: left; }
+        .dropdown:hover .dropdown-content, .dropdown.open .dropdown-content { display: block; }
+
+        @media (max-width: 600px) {
+            nav { flex-direction: column; padding: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="logo">Journal of physics reviews </div>
+    <div class="nav-links">
+        <button onclick="showTab('accueil')">Accueil</button>
+        <div class="dropdown" id="pubMenu">
+            <button onclick="toggleMenu(event)">Publications ▾</button>
+            <div class="dropdown-content">
+                <button onclick="showArticles('myArticles')">Mes articles</button>
+                <button onclick="showArticles('visitorArticles')">Vos articles</button>
+                <button onclick="showOpinions()">Commentaires sur l'auteur</button>
+            </div>
+        </div>
+        <!-- <button onclick="showTab('bio')">À propos de moi</button> -->
+    </div>
+</nav>
+
+<header id="accueil" class="site-header tab-content active">
+    <div class="header-overlay">
+        <h1>Exploration des Lois de l'Univers</h1>
+        <p>Bienvenue sur le site où vous pouvez venir pour :</p>
+  <ul>
+      <li>répondre à certaines questions qui vous torturaient la tête </li>
+      <li>développer votre curiosité scientifique </li>
+      <li>ou juste passer du bon temps </li>
+  </ul>
+    </div>
+</header>
+
+<div class="main-container">
+    
+    <div id="avis" class="tab-content">
+        <section class="card">
+            <h3>Commentaires sur l'auteur</h3>
+            <p>Donnez votre avis sur l'un de mes articles.</p>
+            <select id="opinionArticle"></select>
+            <input type="text" id="opinionName" maxlength="30" placeholder="Votre pseudo (facultatif)">
+            <textarea id="opinionText" rows="4" maxlength="1000" placeholder="Votre avis..."></textarea>
+            <button class="publish-btn" onclick="saveOpinion()">Envoyer mon avis</button>
+        </section>
+        <div id="opinionList"></div>
+    </div>
+
+    <!-- Onglet "À propos" désactivé pour l'instant
+    <div id="bio" class="tab-content">
+        <div class="card">
+            <div class="profile-pic">Guest</div>
+            <h2 style="text-align: center;">Mosesy Lucil </h2>
+            <p style="text-align: center; color: var(--primary); font-weight: bold;">Ado de 15 ans passionné de Physique Théorique  </p>
+            <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
+            <p>Bienvenue! Je partage ici mes recherches sur les lois qui régissent l'Univers et notre quotidien. Je ne suis pas spécialisé dans un domaine particulier, je réalise ces expériences à partir de questions que je me pose.</p>
+            <p style="color: var(--danger); font-weight: bold; font-size: 0.9rem; margin-top: 20px;">
+                ⚠️ Tout ce qui est écrit ici est toujours à remettre en question. Je ne suis pas un expert pour l'instant. FAITES ÉGALEMENT DES RECHERCHES DE VOTRE CÔTÉ.
+            </p>
+     <h6>Passionné d'astrophysique et de Quasars à 11 ans puis séduit par le principe d'incertitude d'Heisenberg.<br> J'ai créé ce site non seulement pour pouvoir partager avec vous mon amour pour la comprehension et la recherche mais aussi pour pouvoir réaliser mon plus grand rêve: Devenir un très grand physicien </h6>
+        </div>
+    </div>
+    -->
+
+    <div id="articles" class="tab-content">
+        <section class="card" id="publishForm">
+            <h3 id="formTitle">Publier une réflexion</h3>
+            <input type="text" id="postTitle" placeholder="Titre de l'article">
+            <textarea id="postContent" rows="5" placeholder="Votre théorie... (LaTeX supporté : $$E=mc^2$$)"></textarea>
+            <button class="publish-btn" onclick="saveArticle()">Publier sur le flux</button>
+        </section>
+
+        <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+            <button onclick="exportToTXT()" style="background: var(--accent-green); color:white; border:none; padding:8px 15px; border-radius:5px; cursor:pointer;">Exporter TXT</button>
+            <button onclick="exportToPDF()" style="background: var(--accent-blue); color:white; border:none; padding:8px 15px; border-radius:5px; cursor:pointer;">Exporter PDF</button>
+        </div>
+
+        <div id="feed"></div>
+
+        <div id="importZone">
+            <input type="file" id="fileImporter" accept="image/*, .pdf" onchange="handleFile()">
+            <div id="preview"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    /* =====================================================
+       MES ARTICLES : toi seul les écris, ici dans le fichier.
+       Pour publier, copie un bloc { ... }, colle-le EN HAUT
+       de la liste, et donne-lui un nouvel id (2, 3, 4...).
+       Ne change pas l'id d'un article déjà publié.
+       N'utilise pas le caractère ` dans le texte.
+       ===================================================== */
+    const MES_ARTICLES = [
+        {
+            id: 1,
+            title: "Exemple d'article (à remplacer)",
+            content: String.raw`Voici comment écrire une formule :
+$$E = mc^2$$`
+        },
+    ];
+
+    function loadArticles() {
+        if (currentKey === 'myArticles') return MES_ARTICLES;
+        return JSON.parse(localStorage.getItem(currentKey)) || [];
+    }
+
+    function showOpinions() {
+        document.getElementById('pubMenu').classList.remove('open');
+        const select = document.getElementById('opinionArticle');
+        select.innerHTML = MES_ARTICLES.map(a => `<option value="${a.id}">${escapeHTML(a.title)}</option>`).join('');
+        showTab('avis');
+        displayOpinions();
+    }
+
+    function saveOpinion() {
+        const articleId = Number(document.getElementById('opinionArticle').value);
+        const name = document.getElementById('opinionName').value.trim() || 'Anonyme';
+        const text = document.getElementById('opinionText').value.trim();
+        if (!articleId || !text) return alert("Choisissez un article et écrivez votre avis.");
+
+        const opinions = JSON.parse(localStorage.getItem('opinions')) || [];
+        opinions.unshift({ articleId, name, text });
+        localStorage.setItem('opinions', JSON.stringify(opinions));
+        document.getElementById('opinionText').value = '';
+        displayOpinions();
+    }
+
+    function displayOpinions() {
+        const opinions = JSON.parse(localStorage.getItem('opinions')) || [];
+        document.getElementById('opinionList').innerHTML = opinions.map(o => {
+            const article = MES_ARTICLES.find(a => a.id === o.articleId);
+            return `<div class="article-card">
+                <strong style="color:var(--primary);">${escapeHTML(o.name)}</strong>
+                sur « ${escapeHTML(article ? article.title : 'Article retiré')} »
+                <div class="article-content" style="margin-top:10px;">${escapeHTML(o.text)}</div>
+            </div>`;
+        }).join('') || '<p>Aucun avis pour le moment.</p>';
+    }
+
+    document.addEventListener('DOMContentLoaded', displayArticles);
+
+    function showTab(tabId) {
+        document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+    }
+
+    let currentKey = 'myArticles'; // rubrique affichée
+
+    function showArticles(key) {
+        currentKey = key;
+        document.getElementById('formTitle').textContent = 'Partagez votre article';
+        document.getElementById('pubMenu').classList.remove('open');
+        showTab('articles');
+        displayArticles();
+    }
+
+    // Ouverture du menu au clic (utile sur téléphone)
+    function toggleMenu(event) {
+        event.stopPropagation();
+        document.getElementById('pubMenu').classList.toggle('open');
+    }
+    document.addEventListener('click', () => document.getElementById('pubMenu').classList.remove('open'));
+
+    function saveArticle() {
+        const title = document.getElementById('postTitle').value;
+        const content = document.getElementById('postContent').value;
+        
+        if (!title.trim() || !content.trim()) return alert("Champs vides !");
+
+        const articles = JSON.parse(localStorage.getItem(currentKey)) || [];
+        articles.unshift({ id: Date.now(), title, content, comments: [] });
+        localStorage.setItem(currentKey, JSON.stringify(articles));
+
+        document.getElementById('postTitle').value = '';
+        document.getElementById('postContent').value = '';
+        displayArticles();
+    }
+
+    function deleteArticle(id) {
+        if (confirm("Supprimer cet article ?")) {
+            let articles = JSON.parse(localStorage.getItem(currentKey)) || [];
+            articles = articles.filter(art => art.id !== id);
+            localStorage.setItem(currentKey, JSON.stringify(articles));
+            displayArticles();
+        }
+    }
+
+    function addComment(articleId) {
+        const input = document.getElementById(`input-${articleId}`);
+        const text = input.value;
+        if (!text.trim()) return;
+
+        let articles = JSON.parse(localStorage.getItem(currentKey)) || [];
+        articles = articles.map(art => {
+            if (art.id === articleId) {
+                if (!art.comments) art.comments = [];
+                art.comments.push(text);
+            }
+            return art;
+        });
+
+        localStorage.setItem(currentKey, JSON.stringify(articles));
+        displayArticles();
+    }
+
+    // Empêche le texte saisi d'être interprété comme du code HTML
+    function escapeHTML(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    function sectionName() {
+        return currentKey === 'myArticles' ? 'Mes articles' : 'Vos articles';
+    }
+
+    function displayArticles() {
+        const feed = document.getElementById('feed');
+        const readOnly = currentKey === 'myArticles';
+        // Aucun formulaire dans « Mes articles »
+        document.getElementById('publishForm').style.display = readOnly ? 'none' : '';
+        document.getElementById('importZone').style.display = readOnly ? 'none' : '';
+        const articles = loadArticles();
+        
+        feed.innerHTML = articles.length > 0 ? `<h2>${sectionName()}</h2>` : `<h2>${sectionName()}</h2><p>Aucun article.</p>`;
+        
+        articles.forEach(art => {
+            const articleDiv = document.createElement('div');
+            articleDiv.className = 'article-card';
+            
+            let commentsHTML = (art.comments || []).map(c => `<div class="comment-item"><strong>Note :</strong> ${escapeHTML(c)}</div>`).join('');
+
+            articleDiv.innerHTML = `
+                <div style="display: flex; justify-content: space-between;">
+                    <h3 style="margin:0; color:var(--primary);">${escapeHTML(art.title)}</h3>
+                    ${readOnly ? '' : `<button onclick="deleteArticle(${art.id})" style="background:var(--danger); color:white; border:none; padding:5px 10px; border-radius:5px; cursor:pointer;">🗑️</button>`}
+                </div>
+                <div class="article-content" style="margin: 15px 0;">${escapeHTML(art.content)}</div>
+                ${readOnly ? '' : `<div style="padding: 10px; border-radius: 8px; border: 1px dashed #555;">
+                    <h4 style="margin: 0 0 10px 0; font-size: 0.9rem;">Commentaires / Notes</h4>
+                    ${commentsHTML}
+                    <div style="display: flex; gap: 5px; margin-top: 10px;">
+                        <input type="text" id="input-${art.id}" placeholder="Ajouter une note..." style="margin:0; padding:5px; font-size:0.8rem;">
+                        <button onclick="addComment(${art.id})" style="background:var(--primary); color:white; border:none; padding:5px 10px; border-radius:5px; cursor:pointer; font-size:0.8rem;">Ajouter</button>
+                    </div>
+                </div>`}
+            `;
+            feed.appendChild(articleDiv);
+        });
+
+        if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise();
+    }
+
+    function exportToTXT() {
+        const articles = loadArticles();
+        if (articles.length === 0) return alert("Rien à exporter.");
+        let txt = "JOURNAL DE PHYSIQUE\n\n";
+        articles.forEach(art => txt += `TITRE: ${art.title}\nCONTENU:\n${art.content}\n\n`);
+        const blob = new Blob([txt], { type: "text/plain" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "journal.txt";
+        a.click();
+    }
+
+    function exportToPDF() {
+        const element = document.getElementById('feed');
+        if (!element.hasChildNodes()) return alert("Rien à exporter.");
+        html2pdf().set({ html2canvas: { backgroundColor: '#1A1A1A' } }).from(element).save('journal_physique.pdf');
+    }
+function handleFile() {
+    const file = document.getElementById('fileImporter').files[0];
+    const preview = document.getElementById('preview');
+
+    if (file) {
+        const reader = new FileReader();
+
+        reader.onload = function(e) {
+            // Si c'est une image, on l'affiche
+            if (file.type.startsWith('image/')) {
+                preview.innerHTML = `<img src="${e.target.result}" style="max-width:100%; border-radius:10px;">`;
+            } else if (file.type === 'application/pdf') {
+                preview.innerHTML = `<p>Fichier PDF détecté : ${file.name}</p>`;
+            }
+        };
+
+        reader.readAsDataURL(file); // Cette fonction lance la lecture
+    }
+}
+</script>
+
+</body>
+</html>
